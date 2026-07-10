@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+
+repo_root=$(git rev-parse --show-toplevel)
+cd "$repo_root"
+
+echo "LocalRead pre-commit: testing core"
+swift test
+
+if command -v xcodegen >/dev/null 2>&1; then
+  echo "LocalRead pre-commit: checking generated project"
+  xcodegen generate --quiet
+  if ! git diff --quiet -- LocalRead.xcodeproj/project.pbxproj; then
+    echo "project.yml changed the generated Xcode project. Stage LocalRead.xcodeproj/project.pbxproj and commit again." >&2
+    exit 1
+  fi
+fi
+
+secret_pattern='(AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9_]{20,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|api[_-]?key[[:space:]]*[:=][[:space:]]*[A-Za-z0-9_./+-]{16,})'
+git diff --cached --name-only --diff-filter=ACMR -z | while IFS= read -r -d '' file; do
+  if git cat-file -e ":$file" 2>/dev/null && git show ":$file" 2>/dev/null | LC_ALL=C grep -E "$secret_pattern" >/dev/null 2>&1; then
+    echo "Possible secret detected in staged file: $file" >&2
+    exit 1
+  fi
+done

@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+*.moved-aside
+*.xccheckout
+*.xcscmblueprint
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+LocalRead.xcodeproj/project.xcworkspace/xcuserdata/
+LocalRead.xcodeproj/xcuserdata/
