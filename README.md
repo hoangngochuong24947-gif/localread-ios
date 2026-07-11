@@ -83,7 +83,17 @@ Install the repository hooks once:
 ./scripts/install-hooks.sh
 ```
 
-The pre-commit hook runs the core tests, checks staged text for common secret patterns, and verifies the generated Xcode project is current. The post-commit hook creates an annotated `checkpoint/<timestamp>-<sha>` tag.
+The pre-commit hook runs the core tests, checks staged text for common secret
+patterns, and verifies the generated Xcode project is current. Ordinary commits
+do not create tags. Create a checkpoint only for a clean, pushed milestone; the
+script reruns full verification before creating and pushing an annotated tag:
+
+```bash
+./scripts/create-checkpoint.sh reader-alpha
+```
+
+Checkpoint tags use
+`checkpoint/<purpose>/<timestamp>-<sha>`.
 
 Restore from a checkpoint without resetting or deleting work:
 

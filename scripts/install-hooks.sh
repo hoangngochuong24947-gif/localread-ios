@@ -8,6 +8,6 @@ if [ -z "$repo_root" ]; then
 fi
 
 cd "$repo_root"
-chmod +x .githooks/pre-commit .githooks/post-commit scripts/*.sh
+chmod +x .githooks/* scripts/*.sh
 git config core.hooksPath .githooks
 echo "Git hooks installed from .githooks"
